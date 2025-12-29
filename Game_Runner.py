@@ -31,7 +31,7 @@ class GameRunner:
             game_window.resizeTo(self.window_width, self.window_height)
             game_window.moveTo(0, 0)
 
-            game_window.activate()
+            #game_window.activate()
             pyautogui.click(game_window.left + 100, game_window.top + 100) 
         else:
             print(f"Không tìm thấy cửa sổ với tiêu đề: {self.window_title}")

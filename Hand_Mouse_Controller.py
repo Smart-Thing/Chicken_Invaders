@@ -19,8 +19,8 @@ class HandMouseController:
         self.camera_height = screen_height
         
         # Kích thước của cửa sổ game, gấp 3 lần kích thước camera theo tỷ lệ 3:1
-        self.game_window_width = screen_width * 3
-        self.game_window_height = screen_height * 3
+        self.game_window_width = screen_width * 4
+        self.game_window_height = screen_height * 4
 
         # Vị trí của cửa sổ game
         self.game_window_left = 0
