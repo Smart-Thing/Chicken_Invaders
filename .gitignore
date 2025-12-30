@@ -1,0 +1,32 @@
+# --- Python & Virtual Environments ---
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# --- Node.js (Nếu có dùng Frontend) ---
+node_modules/
+npm-debug.log*
+yarn-error.log*
+dist/
+build/
+
+# --- AI/Machine Learning (File nặng & Data) ---
+*.pth
+*.h5
+*.onnx
+*.pkl
+datasets/
+models/temp_weights/
+.data/
+
+# --- OS & IDE ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# --- Environment variables ---
+.env

@@ -2,6 +2,7 @@ import mediapipe as mp
 import cv2
 import numpy as np
 import pyautogui
+import time  # Thêm dòng này ở trên cùng
 
 class HandMouseController:
     """
@@ -19,14 +20,14 @@ class HandMouseController:
         self.camera_height = screen_height
         
         # Kích thước của cửa sổ game, gấp 3 lần kích thước camera theo tỷ lệ 3:1
-        self.game_window_width = screen_width * 4
-        self.game_window_height = screen_height * 4
+        self.game_window_width = screen_width * 1.2
+        self.game_window_height = screen_height * 1.2
 
         # Vị trí của cửa sổ game
         self.game_window_left = 0
         self.game_window_top = 0
 
-        self.cap = cv2.VideoCapture(0)
+        self.cap = cv2.VideoCapture(0)  
         self.mp_drawing = mp.solutions.drawing_utils
         self.mp_hands = mp.solutions.hands
         self.hands = self.mp_hands.Hands(min_detection_confidence=min_detection_confidence, min_tracking_confidence=min_tracking_confidence)
@@ -50,52 +51,46 @@ class HandMouseController:
         return distance < 0.05
 
     def run(self):
+        pyautogui.PAUSE = 1 # Loại bỏ khoảng nghỉ 0.1s mặc định
+        pyautogui.MINIMUM_DURATION = 0.5 # Ép chuột di chuyển tức thì
         pyautogui.FAILSAFE = False
-        cv2.namedWindow("Hand Tracking", cv2.WINDOW_NORMAL)
-        cv2.resizeWindow("Hand Tracking", self.camera_width, self.camera_height)
+        #cv2.namedWindow("Hand Tracking", cv2.WINDOW_NORMAL)
+        #cv2.resizeWindow("Hand Tracking", self.camera_width, self.camera_height)
 
         with self.hands:
             while self.cap.isOpened():
                 ret, frame = self.cap.read()
-                
+
                 if not ret:
                     continue
                 
+                # Xử lý hình ảnh ngầm
                 image = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
                 image = cv2.flip(image, 1)
                 image.flags.writeable = False
-                
+
                 results = self.hands.process(image)
                 
-                image.flags.writeable = True
-                image = cv2.cvtColor(image, cv2.COLOR_RGB2BGR)
-                
-                # frame_height, frame_width, _ = image.shape
-                # top_left = ((frame_width - self.camera_width) // 2, (frame_height - self.camera_height) // 2)
-                # bottom_right = (top_left[0] + self.camera_width, top_left[1] + self.camera_height)
-                # cv2.rectangle(image, top_left, bottom_right, (255, 0, 0), 2)
-
                 if results.multi_hand_landmarks:
                     for hand in results.multi_hand_landmarks:
-                        self.mp_drawing.draw_landmarks(image, hand, self.mp_hands.HAND_CONNECTIONS,
-                                                       self.mp_drawing.DrawingSpec(color=(121, 22, 76), thickness=2, circle_radius=4),
-                                                       self.mp_drawing.DrawingSpec(color=(250, 44, 250), thickness=2, circle_radius=2))
-                        wrist_x = hand.landmark[0].x
-                        wrist_y = hand.landmark[0].y
+                        # Vẫn giữ logic nhận diện điểm số 9 (Lòng bàn tay) cho ổn định
+                        pointer = hand.landmark[9]
                         
-                        # Tính toán tọa độ chuột từ điểm wrist
-                        screen_x, screen_y = self.convert_to_screen_coordinates(wrist_x * frame.shape[1], wrist_y * frame.shape[0], frame.shape[1], frame.shape[0])
+                        screen_x, screen_y = self.convert_to_screen_coordinates(
+                            pointer.x * frame.shape[1], pointer.y * frame.shape[0], 
+                            frame.shape[1], frame.shape[0]
+                        )
                         
-                        pyautogui.moveTo(screen_x, screen_y)
+                        # Di chuyển chuột thực tế
+                        pyautogui.moveTo(screen_x, screen_y, _pause=False)
                         
+                        # Sử dụng logic gập ngón tay mới
                         if self.is_hand_closed(hand):
-                            pyautogui.mouseDown()
+                            pyautogui.mouseDown(_pause=False)
                         else:
-                            pyautogui.mouseUp()
+                            pyautogui.mouseUp(_pause=False)
                 
-                cv2.imshow('Hand Tracking', image)
-
-                if cv2.waitKey(10) & 0xFF == ord('q'):
+                if cv2.waitKey(1) & 0xFF == ord('q'):
                     break
 
         self.cap.release()
